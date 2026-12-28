@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/sled.ico"><title>След · Поиск по фото</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap flex">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#b6f591"/><circle cx="20" cy="20" r="12" stroke="currentColor" stroke-width="3.5" fill="none"/><path d="M20 20L34 6" stroke="currentColor" stroke-width="3.5"/><circle cx="20" cy="20" r="5"/></svg>След</div>
+<div class="tag">ФОТОЛАБОРАТОРИЯ</div><div class="push"></div><button id="quick" data-act="help" aria-label="Горячие клавиши" title="Горячие клавиши"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M8 15h8"/></svg><span>Клавиши</span><i></i></button><button id="mode" data-act="settings"></button>
+<button class="icon" data-act="verify" aria-label="Проверить архив" title="Проверить архив"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h18v5H3zM5 9v11h14V9M9 14l2 2 4-4"/></svg></button>
+<button data-act="settings" title="Настройки" aria-label="Настройки" class="icon"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+</div></header>
+<main id="main" class="wrap"><div class="wait">Открываю рабочее окно…</div></main>
+<input id="open" type="file" accept="image/*,.heic,.heif,.avif" hidden>
+<dialog id="archive" aria-labelledby="archiveTitle">
+<div class="flex"><h2 id="archiveTitle">Сохранить проверку</h2><div class="push"></div><button class="icon" data-act="close" aria-label="Закрыть">✕</button></div>
+<p>В ZIP войдут отчёт для чтения без интернета, данные JSON и контрольные суммы. Распакуйте архив и откройте index.html.</p>
+<div class="archiveFacts" id="archiveFacts"></div>
+<label for="archiveNote">Ваша заметка к проверке</label>
+<textarea id="archiveNote" rows="3" maxlength="4000" placeholder="Какую подпись проверяли? Что ещё нужно уточнить?"></textarea>
+<label class="line"><input type="checkbox" id="includePrivate"> Добавить исходные теги, имена файлов, OCR и ответ ИИ</label>
+<p id="archivePrivacy"></p>
+<button data-act="makeArchive" class="primary full">Скачать ZIP</button>
+<div id="archiveMessage" role="status"></div>
+<button class="plain full" data-act="verify">Проверить сохранённый архив</button>
+</dialog>
+<dialog id="checkArchive" aria-labelledby="verifyTitle">
+<div class="flex"><h2 id="verifyTitle">Проверить архив</h2><div class="push"></div><button class="icon" data-act="close" aria-label="Закрыть">✕</button></div>
+<p>Выберите ZIP, созданный в «Следе». Проверка выполняется на компьютере без открытия файлов из архива и без сетевых запросов к внешним сайтам.</p>
+<label for="knownDigest">SHA-256 от отправителя, если известен</label>
+<input id="knownDigest" type="text" autocomplete="off" spellcheck="false" placeholder="64 символа">
+<input id="archiveFile" type="file" accept=".zip,application/zip" hidden>
+<button class="primary full" data-act="chooseArchive">Выбрать ZIP до 48 МБ</button>
+<div id="checkResult" role="status"></div>
+<p>Совпадение внутренних сумм не подтверждает автора. Для проверки подмены сравните SHA-256 с полученным отдельно.</p>
+</dialog>
+<dialog id="settings">
+<form id="options">
+<div class="flex"><h2>Настройки</h2><div class="push"></div><button type="button" class="icon" data-act="close">✕</button></div>
+<label class="line"><input id="online" type="checkbox"> Автоматический поиск</label>
+<p>При открытии фото Google Lens и Яндекс получат уменьшенный JPEG без встроенных тегов. Wikimedia Commons получит SHA-1 оригинала. Программа проверит до десяти общедоступных страниц и их превью.</p>
+<label class="line"><input id="autoAI" type="checkbox"> После автопоиска отправлять снимок в ИИ</label><label for="api">OpenRouter · бесплатная модель</label>
+<input id="api" type="password" autocomplete="off" placeholder="sk-or-…" spellcheck="false">
+<p id="keyinfo"></p>
+<p>С ключом модель также получит JPEG, текст из кадра, часть технических тегов и описания страниц. Видимые в кадре данные сохраняются. Ключ шифруется Windows для вашей учётной записи.</p>
+<label class="line" id="forgetLabel"><input id="forget" type="checkbox"> Удалить сохранённый ключ</label>
+<p id="prefError" role="alert"></p>
+<button class="primary full">Сохранить настройки</button>
+</form></dialog>
+<dialog id="post"><form id="postForm">
+<div class="flex"><h2>Добавить публикацию</h2><div class="push"></div><button type="button" class="icon" data-act="close" aria-label="Закрыть">✕</button></div>
+<p>Программа запросит страницу и её превью, затем сравнит их с фото на компьютере. Само фото на сайт не отправляется. Новый источник сбросит прежний разбор ИИ.</p>
+<label for="postUrl">Публичная ссылка на статью или пост</label><input id="postUrl" type="url" required autocomplete="off" maxlength="8191" placeholder="https://…" autofocus>
+<p id="postError" role="status"></p><button class="primary full">Проверить публикацию</button>
+</form></dialog>
+<dialog id="address"><form id="webform"><div class="flex"><h2>Фото по ссылке</h2><div class="push"></div><button type="button" class="icon" data-act="close">✕</button></div>
+<p>Вставьте прямой HTTPS-адрес общедоступного изображения. Ссылка на закрытый пост не подойдёт.</p>
+<input type="url" id="remote" required autocomplete="off" placeholder="https://…/image.jpg"><p id="addressError" role="alert"></p>
+<button class="primary full">Открыть фото</button></form></dialog>
+<dialog id="cut"><div class="flex"><h2 id="cutTitle">Поиск по фрагменту</h2><div class="push"></div><button class="icon" data-act="close">✕</button></div><p id="cutHelp">Выделите вывеску, предмет или деталь. Сервис получит только выделенную область.</p><canvas id="canvas"></canvas><div id="cropBar" class="flex cropActions"><button data-act="restore">Сбросить</button><div class="push"></div><button data-act="cutYa">Яндекс ↗</button><button class="primary" data-act="cutLens">Lens ↗</button></div>
+<div id="maskBar" class="flex cropActions" hidden><button data-act="undo">Отменить</button><div class="push"></div><button data-act="saveMask">Скачать JPEG</button><button class="primary" data-act="useMask">Открыть копию локально</button></div></dialog>
+<dialog id="help" aria-labelledby="quickTitle"><div class="flex"><h2 id="quickTitle">Горячие клавиши</h2><div class="push"></div><button class="icon" data-act="close" aria-label="Закрыть">✕</button></div>
+<section id="quickPanel">
+<div class="micro">ВО ВСЕЙ WINDOWS</div>
+<div class="pair"><span>Выделить область</span><strong id="keyS">…</strong></div>
+<div class="pair"><span>Открыть «След»</span><strong id="keyF">…</strong></div>
+<p id="keyInfo" role="status">Проверяю регистрацию в Windows…</p>
+<button id="setupKeys" class="primary full" data-act="setupKeys">Настроить в Windows</button>
+</section>
+<div class="micro">В ОКНЕ «СЛЕДА»</div>
+<div class="pair"><span>Выбрать снимок</span><strong>Ctrl + O</strong></div>
+<div class="pair"><span>Вставить фото</span><strong>Ctrl + V</strong></div>
+<div class="pair"><span>Печать отчёта</span><strong>Ctrl + P</strong></div>
+<p>Нужны метаданные? Нажмите правой кнопкой на файл в Проводнике и выберите «Отследить фото». Снимок экрана не содержит EXIF оригинала.</p>
+</dialog>
+<dialog id="evidence"><div class="flex"><h2>Проверка источника</h2><div class="push"></div><button class="icon" data-act="close" aria-label="Закрыть">✕</button></div><div id="evidenceBody"></div></dialog>
+<dialog id="zoom"><button data-act="close" class="icon">✕</button><img alt="Просмотр снимка"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script></body></html>

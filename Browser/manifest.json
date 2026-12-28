@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "След · Отследить фото",
+  "description": "Открыть выбранное изображение в приложении «След» через правую кнопку мыши.",
+  "version": "2.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvQbsV0CfDj30P5hNczy9CZ3ifMUxKczoMbFNi3oZGJ+6TebNbMmufQrVnSJPVZFVd6ZqNa66+t2AwwpPK4NHFKxedTncPId4/w4LpmWjSuNlN5m3aW/Ttx8ni1aTZkY4zh91c6+qAJiR/9DV/e6wJt3LTg69LfMAc2m8e6z0OAYBU7IlZX1FZUpGkaNrP6wfjKzUGWfTcfTPK5kevY0pC1kqv5X9vTRqtpKHFKuaKGfanO+HMx39Lo/89RTMVyVvWXPW27b8dTgr3Ddx3G2hqrzPRAryTa0CXvBIsNqsBvbb3CukH16bs8Qokug58J2qlqhP09vLplCu3xtqR0droQIDAQAB",
+  "permissions": [
+    "contextMenus",
+    "nativeMessaging",
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "icons": {
+    "128": "logo.png"
+  }
+}

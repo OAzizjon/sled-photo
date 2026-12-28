@@ -1,0 +1,5 @@
+pillow>=11.3
+requests>=2.32
+beautifulsoup4>=4.13
+numpy>=2.2
+pywin32>=310
